@@ -1,0 +1,31 @@
+# Python Virtual Environment
+.venv/
+venv/
+ENV/
+
+# Environment Variables & Secrets
+.env
+.env.local
+*.env
+
+# Python Bytecode & Caches
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+.coverage
+htmlcov/
+.mypy_cache/
+.ruff_cache/
+
+# Logs
+*.log
+
+# Persistence Layer Local DBs (Future Scope)
+data/*.db
+data/*.sqlite
+data/*.sqlite3
+
+# Future Document & Report Storage
+uploaded_resumes/
+generated_reports/
