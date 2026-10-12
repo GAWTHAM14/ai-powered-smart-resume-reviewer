@@ -1,0 +1,2 @@
+# Document-Processing Layer Dependencies
+pypdf>=4.2.0,<5.0.0
