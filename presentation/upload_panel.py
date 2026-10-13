@@ -66,6 +66,12 @@ def render_upload_panel(
     is_running = st.session_state.get(KEY_ANALYSIS_RUNNING, False)
     is_button_disabled = is_running or file_count < 1 or file_count > 5
 
+    if batch_service.ai_service.provider.provider_name == "mock":
+        st.warning(
+            "⚠️ Mock AI mode is active. Results are predefined synthetic outputs and do not "
+            "represent an actual comparison of the uploaded resume and Job Description."
+        )
+
     start_button = st.button(
         "🚀 Start Batch AI Analysis" if not is_running else "⏳ Analysis in Progress...",
         type="primary",

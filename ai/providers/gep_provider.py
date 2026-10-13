@@ -37,16 +37,25 @@ class GEPLLMProvider(LLMProvider):
     def model_name(self) -> str:
         return self._model_name
 
-    def _get_client(self):
-        """Instantiate OpenAI client configured for GEP/OpenAI-compatible endpoint."""
-        if self._client is not None:
-            return self._client
-
+    def validate_configuration(self) -> None:
+        """Validate configuration settings without making network calls."""
         api_key = self.settings.llm_api_key
         if not api_key or not api_key.strip():
             raise AIConfigurationError(
                 "LLM_API_KEY is not configured. Please supply a valid API key in environment or .env file."
             )
+        if not self.settings.llm_model or not self.settings.llm_model.strip():
+            raise AIConfigurationError(
+                "LLM_MODEL is not configured. Please specify a model identifier."
+            )
+
+    def _get_client(self):
+        """Instantiate OpenAI client configured for GEP/OpenAI-compatible endpoint."""
+        if self._client is not None:
+            return self._client
+
+        self.validate_configuration()
+        api_key = self.settings.llm_api_key
 
         try:
             from openai import OpenAI

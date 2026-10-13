@@ -119,8 +119,14 @@ def render_candidate_detail(
 
     # Refinement 11: Collapsed technical audit expander
     with st.expander("⚙️ Technical Audit Details (Internal)", expanded=False):
-        st.caption(f"Provider Backend: {target.get('provider_name')}")
+        provider_name = target.get("provider_name", "unknown")
+        st.caption(f"Provider Backend: {provider_name}")
         st.caption(f"Model: {target.get('model_name')}")
         st.caption(f"Prompt Version: {target.get('prompt_version')}")
         st.caption(f"LLM Semantic Percentage: {target.get('llm_skill_match_percentage')}%")
         st.caption(f"Required Skills List: {', '.join(target.get('required_skills', []))}")
+        if provider_name == "mock":
+            st.warning(
+                "⚠️ Mock AI mode is active. Results are predefined synthetic outputs and do not "
+                "represent an actual comparison of the uploaded resume and Job Description."
+            )

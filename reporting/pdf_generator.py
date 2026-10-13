@@ -224,6 +224,30 @@ class PdfReportGenerator:
                 )
             )
             story.append(notice_table)
+
+            # If any candidate was evaluated using mock provider, display mock notice (Requirement 5.B)
+            has_mock = any(c.provider_name == "mock" for c in report_input.candidates)
+            if has_mock:
+                mock_text = (
+                    "<b>MOCK AI MODE ACTIVE</b>: Results are predefined synthetic outputs "
+                    "and do not represent an actual comparison of the uploaded resume and Job Description."
+                )
+                mock_table = Table(
+                    [[Paragraph(mock_text, self.notice_style)]],
+                    colWidths=[515],
+                )
+                mock_table.setStyle(
+                    TableStyle(
+                        [
+                            ("BACKGROUND", (0, 0), (-1, -1), colors.HexColor("#FEF3C7")),
+                            ("BOX", (0, 0), (-1, -1), 1, colors.HexColor("#F59E0B")),
+                            ("PADDING", (0, 0), (-1, -1), 6),
+                        ]
+                    )
+                )
+                story.append(Spacer(1, 4))
+                story.append(mock_table)
+
             story.append(Spacer(1, 10))
 
             # 3. Job Metadata Overview

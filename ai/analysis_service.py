@@ -10,11 +10,12 @@ from datetime import datetime, timezone
 from typing import Optional
 
 from ai.config import AISettings, get_ai_settings
-from ai.enums import AnalysisStatus
-from ai.exceptions import AIError
+from ai.enums import AnalysisStatus, ProviderType
+from ai.exceptions import AIConfigurationError, AIError
 from ai.models import ResumeAnalysisRequest, ResumeAnalysisResult
 from ai.prompt_builder import PromptBuilder
 from ai.providers.base import LLMProvider
+from ai.providers.gep_provider import GEPLLMProvider
 from ai.providers.mock_provider import MockLLMProvider
 from ai.response_parser import ResponseParser
 from ai.scoring import ScoringEngine, deduplicate_preserving_order
@@ -37,10 +38,21 @@ class ResumeAnalysisService:
         scoring_engine: Optional[ScoringEngine] = None,
     ) -> None:
         self.settings = settings or get_ai_settings()
-        self.provider = provider or MockLLMProvider(
-            scenario=self.settings.mock_scenario,
-            model_name=self.settings.llm_model,
-        )
+        if provider is not None:
+            self.provider = provider
+        else:
+            provider_type = self.settings.llm_provider.lower().strip()
+            if provider_type == ProviderType.GEP.value:
+                self.provider = GEPLLMProvider(settings=self.settings)
+            elif provider_type == ProviderType.MOCK.value:
+                self.provider = MockLLMProvider(
+                    scenario=self.settings.mock_scenario,
+                    model_name=self.settings.llm_model,
+                )
+            else:
+                raise AIConfigurationError(
+                    f"Unsupported LLM_PROVIDER: '{self.settings.llm_provider}'. Supported providers: 'mock', 'gep'."
+                )
         self.prompt_builder = prompt_builder or PromptBuilder(self.settings)
         self.response_parser = response_parser or ResponseParser()
         self.scoring_engine = scoring_engine or ScoringEngine(self.settings)

@@ -89,6 +89,25 @@ def main():
         "Skill-match percentages and fit categories must not be used as the sole basis for an employment decision."
     )
 
+    # Provider Runtime Mode Status Indicator & Mock Disclosure (Requirement 5)
+    provider_name = batch_service.ai_service.provider.provider_name
+    if provider_name == "mock":
+        st.warning(
+            "⚠️ **Mock AI mode is active.** Results are predefined synthetic outputs and do not "
+            "represent an actual comparison of the uploaded resume and Job Description."
+        )
+    elif provider_name == "gep":
+        try:
+            batch_service.ai_service.provider.validate_configuration()
+            st.caption(
+                f"🤖 **Live AI Provider:** GEP | **Model:** `{batch_service.ai_service.provider.model_name}`"
+            )
+        except Exception as cfg_err:
+            st.error(
+                f"❌ **Live AI Provider (GEP) Configuration Error:** {cfg_err}. "
+                "Batch analysis will fail until valid credentials are provided in `.env`."
+            )
+
     # -----------------------------------------------------------------------
     # Sidebar: Job History & Navigation
     # -----------------------------------------------------------------------
