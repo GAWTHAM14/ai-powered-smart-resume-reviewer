@@ -11,12 +11,21 @@ from presentation.session_state import (
     KEY_FILTER_FIT_CATEGORY,
     KEY_FLASH_MESSAGE,
     KEY_PENDING_DELETE_JOB_ID,
+    KEY_PREPARED_REPORT,
     KEY_SELECTED_RESUME_ID,
     KEY_SORT_ORDER,
     clear_job_selection,
     init_session_state,
     pop_flash_message,
     set_flash_message,
+)
+from presentation.theme import (
+    DESIGN_TOKENS,
+    apply_theme,
+    get_svg_icon,
+    render_badge,
+    render_responsible_use_panel,
+    render_skill_chip,
 )
 from presentation.upload_panel import render_upload_panel
 
@@ -39,4 +48,11 @@ __all__ = [
     "KEY_SORT_ORDER",
     "KEY_FLASH_MESSAGE",
     "KEY_PENDING_DELETE_JOB_ID",
+    "KEY_PREPARED_REPORT",
+    "DESIGN_TOKENS",
+    "apply_theme",
+    "get_svg_icon",
+    "render_badge",
+    "render_skill_chip",
+    "render_responsible_use_panel",
 ]

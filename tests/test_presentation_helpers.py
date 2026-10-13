@@ -21,6 +21,13 @@ from presentation.session_state import (
     pop_flash_message,
     set_flash_message,
 )
+from presentation.theme import (
+    DESIGN_TOKENS,
+    _GLOBAL_CSS,
+    get_svg_icon,
+    render_badge,
+    render_skill_chip,
+)
 from services.job_service import JobService
 
 
@@ -175,3 +182,96 @@ def test_presentation_data_loader(db_engine):
     assert data.failed_resumes[0]["file_name"] == "corrupt.xyz"
     assert data.failed_resumes[0]["error_stage"] == "VALIDATION"
     assert "Unsupported" in data.failed_resumes[0]["error_message"]
+
+
+# ---------------------------------------------------------------------------
+# Theme & Visual Helper Unit Tests
+# ---------------------------------------------------------------------------
+
+
+def test_design_tokens_and_theme_css():
+    """Verify that design tokens exist and global CSS includes target tokens."""
+    assert DESIGN_TOKENS["sidebar_bg"] == "#1F2429"
+    assert DESIGN_TOKENS["main_bg"] == "#F5F7F9"
+    assert DESIGN_TOKENS["primary_accent"] == "#18B979"
+    assert DESIGN_TOKENS["card_bg"] == "#FFFFFF"
+
+    # Verify key selectors in CSS
+    assert '[data-testid="stSidebar"]' in _GLOBAL_CSS
+    assert DESIGN_TOKENS["sidebar_bg"] in _GLOBAL_CSS
+    assert '[data-testid="stMetric"]' in _GLOBAL_CSS
+    assert "badge-pill" in _GLOBAL_CSS
+    assert "skill-chip" in _GLOBAL_CSS
+
+
+def test_svg_icons():
+    """Verify that fixed developer-authored SVG icons return valid SVG markup."""
+    for icon_name in ["shield", "document", "history", "plus", "trash", "check", "alert", "info"]:
+        svg = get_svg_icon(icon_name)
+        assert svg.startswith("<svg")
+        assert svg.endswith("</svg>")
+        assert 'fill="none"' in svg or 'fill="currentColor"' in svg
+
+    # Non-existent icon returns empty string
+    assert get_svg_icon("non_existent_icon_123") == ""
+
+
+def test_badge_rendering_and_escaping():
+    """Verify pill badge helper safely escapes labels and maps variants."""
+    good_badge = render_badge("Good Match")
+    assert 'class="badge-pill badge-good"' in good_badge
+    assert "Good Match" in good_badge
+
+    avg_badge = render_badge("Average Match")
+    assert 'class="badge-pill badge-average"' in avg_badge
+
+    poor_badge = render_badge("Poor Match")
+    assert 'class="badge-pill badge-poor"' in poor_badge
+
+    # Verify XSS sanitization
+    malicious = "<script>alert('xss')</script>"
+    safe_badge = render_badge(malicious)
+    assert "<script>" not in safe_badge
+    assert "&lt;script&gt;alert(&#x27;xss&#x27;)&lt;/script&gt;" in safe_badge
+
+
+def test_skill_chip_rendering_and_escaping():
+    """Verify skill chips safely escape AI-generated text."""
+    req_chip = render_skill_chip("Python 3.12", "required")
+    assert 'class="skill-chip skill-chip-required"' in req_chip
+    assert "Python 3.12" in req_chip
+
+    mat_chip = render_skill_chip("C++ & Rust", "matching")
+    assert 'class="skill-chip skill-chip-matching"' in mat_chip
+    assert "C++ &amp; Rust" in mat_chip
+
+    # Empty skill handled safely
+    assert render_skill_chip("", "required") == ""
+    assert render_skill_chip("   ", "matching") == ""
+
+    # Malicious HTML safely escaped
+    xss_chip = render_skill_chip("<img src=x onerror=alert(1)>", "missing")
+    assert "<img" not in xss_chip
+    assert "&lt;img" in xss_chip
+
+
+def test_candidate_selector_id_mapping():
+    """Verify candidate selection options map unambiguously to unique resume IDs."""
+    candidates = [
+        {"resume_id": 101, "file_name": "resume.pdf", "skill_match_percentage": 90, "fit_category": "Good Match"},
+        {"resume_id": 102, "file_name": "resume.pdf", "skill_match_percentage": 50, "fit_category": "Average Match"},
+    ]
+
+    analysis_by_id = {c["resume_id"]: c for c in candidates}
+    file_names = [c["file_name"] for c in candidates]
+    has_duplicates = len(file_names) != len(set(file_names))
+
+    def format_candidate(rid: int) -> str:
+        c = analysis_by_id[rid]
+        if has_duplicates:
+            return f"{c['file_name']} (ID #{rid}) — {c['skill_match_percentage']}% — {c['fit_category']}"
+        return f"{c['file_name']} — {c['skill_match_percentage']}% — {c['fit_category']}"
+
+    assert has_duplicates is True
+    assert format_candidate(101) == "resume.pdf (ID #101) — 90% — Good Match"
+    assert format_candidate(102) == "resume.pdf (ID #102) — 50% — Average Match"

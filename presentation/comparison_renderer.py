@@ -1,10 +1,11 @@
 """Candidate comparison table and summary metrics renderer.
 
-Enforces refinements 10, 12, and 16:
+Enforces refinements:
 - Displays only persisted successful analyses.
 - Clearly labels sorting as 'Review order' or 'Sort results' (never 'Rank' or 'Shortlist').
-- Displays prominent responsible-use disclaimers.
-- Treats model-generated values safely without unsafe HTML.
+- Displays prominent responsible-use disclaimers without decorative emojis.
+- Native st.container(border=True) with clean typography and secondary technical identifiers.
+- Unambiguous candidate selector mapping to resume_id.
 """
 
 from typing import Any, Dict, List
@@ -15,6 +16,7 @@ from presentation.session_state import (
     KEY_SELECTED_RESUME_ID,
     KEY_SORT_ORDER,
 )
+from presentation.theme import render_responsible_use_panel
 from services.models import JobSummary
 
 
@@ -24,36 +26,31 @@ def render_comparison_panel(
     failed_count: int,
 ) -> None:
     """Render the candidate evaluation overview, metrics, and comparison table."""
-    st.markdown("---")
-    st.markdown("### 📊 Candidate Evaluation Overview")
+    st.markdown("## Candidate Evaluation Overview")
 
-    # Refinement 16: Responsible-use disclaimer near results
-    st.info(
-        "⚖️ **Responsible-Use Notice**: This application provides AI-assisted screening insights. "
-        "Final hiring, shortlisting, and rejection decisions require human review. "
-        "Skill-match percentages and fit categories must not be used as the sole basis for an employment decision."
-    )
+    # Responsible-use panel
+    render_responsible_use_panel()
 
-    # Summary metrics
+    # Summary KPI metrics
     col1, col2, col3, col4 = st.columns(4)
     with col1:
         st.metric("Total Resumes", job.total_resumes)
     with col2:
-        st.metric("Completed Evaluations", len(analyses))
+        st.metric("Successfully Analysed", len(analyses))
     with col3:
-        st.metric("Incomplete / Failed", failed_count)
+        st.metric("Processing Failures", failed_count)
     with col4:
-        st.metric("Batch Status", str(job.status))
+        st.metric("Job Status", str(job.status))
 
     if not analyses:
         st.caption("No completed candidate analyses to display for this job yet.")
         return
 
-    st.markdown("#### 📑 Evaluated Candidates Comparison")
-    st.caption("Sorting is provided for review convenience only and does not indicate final candidate ranking.")
+    st.markdown("### Candidate Comparison")
+    st.caption("Sorting is provided for review convenience only and does not represent a candidate ranking or hiring recommendation.")
 
-    # Controls: Filter & Sort (Refinement 10)
-    ctrl_col1, ctrl_col2 = st.columns([1, 1])
+    # Controls: Filter & Sort
+    ctrl_col1, ctrl_col2 = st.columns(2)
     with ctrl_col1:
         fit_filter = st.selectbox(
             "Filter by Fit Category",
@@ -89,41 +86,62 @@ def render_comparison_panel(
     else:
         sorted_analyses = sorted(filtered, key=lambda x: str(x.get("file_name", "")).lower())
 
-    # Build comparison rows
+    # Build comparison rows with clean business columns and secondary resume ID
     comparison_rows = []
     for item in sorted_analyses:
         matching_count = len(item.get("matching_skills", []))
         missing_count = len(item.get("missing_skills", []))
         fit_cat = item.get("fit_category", "Unknown")
 
-        # Visual indicator
-        fit_badge = f"🟢 {fit_cat}" if "Good" in fit_cat else (f"🟡 {fit_cat}" if "Average" in fit_cat else f"🔴 {fit_cat}")
-
         comparison_rows.append(
             {
-                "Resume ID": item.get("resume_id"),
-                "Candidate File Name": item.get("file_name"),
+                "Candidate File": item.get("file_name"),
                 "Skill Match": f"{item.get('skill_match_percentage')}%",
-                "Fit Category": fit_badge,
+                "Fit Category": fit_cat,
                 "Matched Skills": matching_count,
                 "Missing Skills": missing_count,
                 "Status": "COMPLETED",
+                "Resume ID": item.get("resume_id"),
             }
         )
 
     st.dataframe(comparison_rows, use_container_width=True, hide_index=True)
 
     # Candidate selection for deep drill-down
-    candidate_options = {
-        f"Resume #{a.get('resume_id')} - {a.get('file_name')} ({a.get('skill_match_percentage')}%)": a.get("resume_id")
-        for a in sorted_analyses
+    analysis_by_id: Dict[int, Dict[str, Any]] = {
+        a["resume_id"]: a for a in sorted_analyses if a.get("resume_id") is not None
     }
+    candidate_ids = list(analysis_by_id.keys())
 
-    selected_label = st.selectbox(
-        "🔍 Select a candidate to inspect detailed evidence and interview questions:",
-        options=list(candidate_options.keys()),
+    if not candidate_ids:
+        return
+
+    # Check for duplicate file names to add disambiguator if needed
+    file_names = [a.get("file_name") for a in sorted_analyses]
+    has_duplicate_names = len(file_names) != len(set(file_names))
+
+    def format_candidate_option(rid: int) -> str:
+        cand = analysis_by_id[rid]
+        name = cand.get("file_name", "Unknown")
+        pct = cand.get("skill_match_percentage", 0)
+        cat = cand.get("fit_category", "Unknown")
+        if has_duplicate_names:
+            return f"{name} (ID #{rid}) — {pct}% — {cat}"
+        return f"{name} — {pct}% — {cat}"
+
+    # Determine default index
+    current_selected = st.session_state.get(KEY_SELECTED_RESUME_ID)
+    default_idx = 0
+    if current_selected in candidate_ids:
+        default_idx = candidate_ids.index(current_selected)
+
+    selected_rid = st.selectbox(
+        "View candidate details",
+        options=candidate_ids,
+        index=default_idx,
+        format_func=format_candidate_option,
         key="candidate_drilldown_selector",
     )
 
-    if selected_label:
-        st.session_state[KEY_SELECTED_RESUME_ID] = candidate_options[selected_label]
+    if selected_rid is not None:
+        st.session_state[KEY_SELECTED_RESUME_ID] = selected_rid
