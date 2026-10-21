@@ -211,7 +211,11 @@ p, span, label, div {{
     background: transparent !important;
 }}
 
-[data-testid="stSidebar"] [data-testid="stRadio"] label {{
+[data-testid="stSidebar"] [data-testid="stRadio"] [data-testid="stWidgetLabel"] {{
+    display: none !important;
+}}
+
+[data-testid="stSidebar"] [data-testid="stRadioGroup"] label {{
     background: {DESIGN_TOKENS['sidebar_card']} !important;
     border: 1px solid {DESIGN_TOKENS['sidebar_border']} !important;
     border-radius: 6px !important;
@@ -223,15 +227,15 @@ p, span, label, div {{
     cursor: pointer !important;
 }}
 
-[data-testid="stSidebar"] [data-testid="stRadio"] label p,
-[data-testid="stSidebar"] [data-testid="stRadio"] label span,
-[data-testid="stSidebar"] [data-testid="stRadio"] label div {{
+[data-testid="stSidebar"] [data-testid="stRadioGroup"] label p,
+[data-testid="stSidebar"] [data-testid="stRadioGroup"] label span,
+[data-testid="stSidebar"] [data-testid="stRadioGroup"] label div {{
     color: {DESIGN_TOKENS['sidebar_text']} !important;
     font-size: 13px !important;
     font-weight: 500 !important;
 }}
 
-[data-testid="stSidebar"] [data-testid="stRadio"] label:hover {{
+[data-testid="stSidebar"] [data-testid="stRadioGroup"] label:hover {{
     border-color: {DESIGN_TOKENS['primary_accent']} !important;
     background: #2D343C !important;
 }}
