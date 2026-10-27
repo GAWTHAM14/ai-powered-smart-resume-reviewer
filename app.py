@@ -1,8 +1,4 @@
-"""AI-Powered Smart Resume Reviewer - Streamlit Presentation Application.
-
-Coordinates the presentation components without duplicating lower-layer business logic.
-Strictly respects all architectural boundaries and privacy policies.
-"""
+"""AI-Powered Smart Resume Reviewer - Streamlit Presentation Application."""
 
 import streamlit as st
 
