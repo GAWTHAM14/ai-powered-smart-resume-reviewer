@@ -1,12 +1,4 @@
-"""Renderer for failed / incomplete resume document auditing.
-
-Enforces refinements:
-- Displays failed resumes separately from completed candidate analyses under 'Files Requiring Attention'.
-- Never labels a failure as 'Poor Match', '0% Match', or 'Candidate Rejection'.
-- Shows only file name, safe processing stage, safe status, and user-facing remediation advice.
-- Completely avoids stack traces, database internals, and raw document contents.
-- Uses native container styling without decorative emojis.
-"""
+"""Renderer for failed / incomplete resume document auditing."""
 
 from typing import Any, Dict, List
 import streamlit as st

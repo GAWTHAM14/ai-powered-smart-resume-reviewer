@@ -1,11 +1,4 @@
-"""Centralized UI theme, design tokens, safe SVG icons, and HTML presentation helpers.
-
-Strictly preserves architectural boundaries:
-- Pure presentation styling and layout helpers.
-- Never mutates business models, services, or persistence layers.
-- Strict unsafe_allow_html boundary: only developer-authored CSS, fixed SVGs,
-  and explicitly escaped (html.escape) presentation strings.
-"""
+"""Centralized UI theme, design tokens, safe SVG icons, and HTML presentation helpers."""
 
 import html
 from typing import Dict, Optional

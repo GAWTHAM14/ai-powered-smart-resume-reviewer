@@ -1,12 +1,4 @@
-"""Job creation form component for the Streamlit UI.
-
-Enforces refinements:
-- Job Title is optional.
-- Minimum 50-character JD requirement is validated through JobService.
-- Successful creation transitions current_job_id and prevents duplicate submissions.
-- Uses native st.container(border=True) and clean typography without decorative emojis.
-- Accurately states submission-time character validation rather than claiming a live counter.
-"""
+"""Job creation form component for the Streamlit UI."""
 
 import streamlit as st
 from document_processing.exceptions import JobDescriptionValidationError

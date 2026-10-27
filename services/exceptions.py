@@ -1,8 +1,4 @@
-"""Domain-specific exceptions for the application-service and batch-orchestration layer.
-
-All exceptions expose user-safe messages, prevent sensitive data leakage,
-and preserve root causes for diagnostics.
-"""
+"""Domain-specific exceptions for the application-service and batch-orchestration layer. """
 
 from typing import Optional
 

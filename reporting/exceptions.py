@@ -1,8 +1,4 @@
-"""Domain-specific exceptions for the PDF reporting layer.
-
-All exceptions expose user-safe messages, prevent sensitive data or stack trace
-leakage, and preserve underlying root causes for diagnostics.
-"""
+"""Domain-specific exceptions for the PDF reporting layer."""
 
 from typing import Optional
 

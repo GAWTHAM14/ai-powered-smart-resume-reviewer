@@ -1,10 +1,4 @@
-"""Presentation read boundary for loading detached job data from SQLite.
-
-Strictly preserves architectural refinement 8:
-Opens a controlled read session, converts ORM records into detached presentation-safe
-dictionaries and Pydantic read models, closes the session, and passes detached values
-to individual UI renderer components.
-"""
+"""Presentation read boundary for loading detached job data from SQLite."""
 
 from typing import Any, Dict, List, Optional
 from dataclasses import dataclass

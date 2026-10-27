@@ -1,11 +1,4 @@
-"""Reporting data service for loading detached report models from SQLite.
-
-Enforces refinements 2, 6, 8, 9, 11, and 12:
-- Verifies job existence and eligibility (COMPLETED or PARTIALLY_COMPLETED with >= 1 analysis).
-- Maps missing or nullable error fields safely to 'UNKNOWN' and user-safe defaults.
-- Converts all database rows into detached Pydantic reporting models.
-- Closes the database session before returning so the PDF generator receives zero ORM entities.
-"""
+"""Reporting data service for loading detached report models from SQLite."""
 
 from datetime import datetime, timezone
 from typing import List

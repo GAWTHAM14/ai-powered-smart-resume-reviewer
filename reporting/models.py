@@ -1,10 +1,4 @@
-"""Pydantic data models for the PDF reporting layer.
-
-Enforces refinements 3, 4, 6, and 8:
-- Strict validation of questions counts (5 technical, 2 behavioural), non-empty fields, and score bounds.
-- Fallback display title 'Untitled Job' when job_title is missing.
-- Consistency validation for binary ReportOutput (PDF magic bytes, file extensions, size checks).
-"""
+"""Pydantic data models for the PDF reporting layer."""
 
 from typing import List, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator

@@ -1,12 +1,4 @@
-"""Resume document upload and batch execution panel.
-
-Enforces refinements:
-- Converts Streamlit UploadedFile to DocumentInput strictly at the UI boundary.
-- Renders the active execution trigger ONLY when Job status is CREATED.
-- Prevents duplicate submissions and guards analysis_running state in a try/finally block.
-- Uses honest spinner without fabricated progress percentages.
-- Native st.container(border=True) with clean typography and zero decorative emojis.
-"""
+"""Resume document upload and batch execution panel."""
 
 from typing import List
 import streamlit as st

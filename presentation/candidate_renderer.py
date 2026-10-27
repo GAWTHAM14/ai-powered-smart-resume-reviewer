@@ -1,11 +1,4 @@
-"""Deep candidate evaluation inspector component.
-
-Enforces refinements:
-- Displays evidence-based evaluation, skills breakdown, strengths, gaps, and tailored questions.
-- Relegates provider and prompt audit info to a collapsed 'Technical Audit Details' expander.
-- Renders all model-generated strings safely without unsafe HTML, strictly escaping chips.
-- Uses native bordered containers and tabs without decorative emojis.
-"""
+"""Deep candidate evaluation inspector component."""
 
 from typing import Any, Dict, List, Optional
 import streamlit as st

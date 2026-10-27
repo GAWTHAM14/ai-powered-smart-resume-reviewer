@@ -16,7 +16,7 @@ class JobService:
     """Application service for creating and managing Job records.
 
     Enforces Job Description normalization and validation via DocumentValidator
-    prior to database persistence (refinement 12).
+    prior to database persistence.
     """
 
     def __init__(

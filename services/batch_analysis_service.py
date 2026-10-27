@@ -1,15 +1,4 @@
-"""Batch analysis orchestration service.
-
-Orchestrates the 12-step batch lifecycle:
-1. Validates batch size (1 to 5).
-2. Verifies JobModel exists and is in CREATED status.
-3. Pre-creates ResumeModel records (NOT_STARTED).
-4. Processes each resume in isolated per-resume transactional boundaries.
-5. Manages extraction, AI request, parsing, scoring, and persistence.
-6. Audits failures safely without creating incomplete analysis records.
-7. Resolves final Job status (COMPLETED, PARTIALLY_COMPLETED, FAILED).
-8. Returns a fully validated, consistent BatchAnalysisResult.
-"""
+"""Batch analysis orchestration service."""
 
 import logging
 from pathlib import PurePath
@@ -75,7 +64,7 @@ logger = logging.getLogger(__name__)
 class BatchAnalysisService:
     """Orchestrates end-to-end batch resume processing and AI evaluation.
 
-    Follows strict dependency injection (refinement 9) and guarantees
+    Follows strict dependency injection and guarantees
     per-resume error isolation and transaction boundaries.
     """
 

@@ -1,11 +1,4 @@
-"""High-level reporting service coordinator.
-
-Coordinates the reporting pipeline:
-1. Validates eligibility for the target Job.
-2. Extracts detached ReportInput data via ReportingDataService.
-3. Generates in-memory ReportOutput via PdfReportGenerator.
-4. Provides lightweight eligibility checks for UI button states.
-"""
+"""High-level reporting service coordinator."""
 
 from typing import Optional, Tuple
 from sqlalchemy import Engine

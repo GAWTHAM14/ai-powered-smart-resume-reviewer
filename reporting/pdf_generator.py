@@ -1,12 +1,4 @@
-"""ReportLab Platypus PDF report generator.
-
-Enforces refinements 1, 3, 4, 5, 6, 7, and 8:
-- Centralized safe XML/HTML escaping for all dynamic strings.
-- Robust two-pass NumberedCanvas for accurate 'Page X of Y' footers.
-- In-memory io.BytesIO rendering returning validated ReportOutput.
-- Professional A4 styling with restrained corporate color palette.
-- Clear review order labeling without rank numbers.
-"""
+"""ReportLab Platypus PDF report generator."""
 
 from datetime import datetime, timezone
 import io

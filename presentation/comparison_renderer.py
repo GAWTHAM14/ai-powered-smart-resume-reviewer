@@ -1,12 +1,4 @@
-"""Candidate comparison table and summary metrics renderer.
-
-Enforces refinements:
-- Displays only persisted successful analyses.
-- Clearly labels sorting as 'Review order' or 'Sort results' (never 'Rank' or 'Shortlist').
-- Displays prominent responsible-use disclaimers without decorative emojis.
-- Native st.container(border=True) with clean typography and secondary technical identifiers.
-- Unambiguous candidate selector mapping to resume_id.
-"""
+"""Candidate comparison table and summary metrics renderer."""
 
 from typing import Any, Dict, List
 import streamlit as st

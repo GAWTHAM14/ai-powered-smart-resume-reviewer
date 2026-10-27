@@ -31,7 +31,7 @@ class FailedResumeItem(BaseModel):
 class BatchAnalysisRequest(BaseModel):
     """Input contract for orchestrating a resume batch.
 
-    Per architectural refinement 1, the Job Description is never overridden here;
+    The Job Description is never overridden here;
     it must be retrieved from the validated JobModel associated with job_id.
     """
 

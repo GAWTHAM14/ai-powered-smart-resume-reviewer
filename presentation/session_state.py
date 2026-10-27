@@ -1,9 +1,4 @@
-"""Session state management and initialization for the Streamlit UI.
-
-Strictly preserves architectural refinement 3:
-Session state holds only UI coordinates, filters, and transient flags.
-Persisted business data (Job records, candidate analyses) are never duplicated here.
-"""
+"""Session state management and initialization for the Streamlit UI."""
 
 from typing import Any, Dict, Optional
 import streamlit as st
